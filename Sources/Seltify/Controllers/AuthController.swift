@@ -68,3 +68,14 @@ struct AdminAuthMiddleware: AsyncMiddleware {
         return try await next.respond(to: request)
     }
 } 
+
+// API 登录保护中间件
+struct ApiAuthMiddleware: AsyncMiddleware {
+    func respond(to request: Request, chainingTo next: any AsyncResponder) async throws -> Response {
+        guard let isAuthenticated = request.session.data["isAuthenticated"],
+              isAuthenticated == "true" else {
+            return Response(status: .unauthorized, body: .init(string: "未登录"))
+        }
+        return try await next.respond(to: request)
+    }
+} 

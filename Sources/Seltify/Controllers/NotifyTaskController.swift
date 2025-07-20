@@ -13,6 +13,7 @@ struct PaginatedResponse<T: Content>: Content {
 struct NotifyTaskController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let notifyTasks = routes.grouped("api", "notify-tasks")
+            .grouped(ApiAuthMiddleware())
         
         // CRUD 路由
         notifyTasks.get(use: index)           // 获取所有任务

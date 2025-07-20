@@ -4,6 +4,7 @@ import Vapor
 struct ChannelInstanceController: RouteCollection {
     func boot(routes: any RoutesBuilder) throws {
         let channelInstances = routes.grouped("api", "channel-instances")
+            .grouped(ApiAuthMiddleware())
         
         // CRUD 路由
         channelInstances.get(use: index)           // 获取所有实例
