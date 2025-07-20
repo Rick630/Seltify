@@ -8,8 +8,8 @@
                         <i class="fas fa-tachometer-alt"></i>
                     </div>
                     <div class="header-text">
-                        <h2>仪表板</h2>
-                        <p>欢迎使用 Seltify 通知系统管理面板</p>
+                <h2>仪表板</h2>
+                <p>欢迎使用 Seltify 通知系统管理面板</p>
                     </div>
                 </div>
             </div>
@@ -22,8 +22,8 @@
                             <i class="fas fa-plug"></i>
                         </div>
                         <div class="stat-content">
-                            <h3>渠道实例</h3>
-                            <div class="number" id="channelCount">-</div>
+                        <h3>渠道实例</h3>
+                        <div class="number" id="channelCount">-</div>
                             <div class="stat-description">已配置的通知渠道</div>
                         </div>
                     </div>
@@ -32,8 +32,8 @@
                             <i class="fas fa-tasks"></i>
                         </div>
                         <div class="stat-content">
-                            <h3>通知任务</h3>
-                            <div class="number" id="taskCount">-</div>
+                        <h3>通知任务</h3>
+                        <div class="number" id="taskCount">-</div>
                             <div class="stat-description">总任务数量</div>
                         </div>
                     </div>
@@ -42,8 +42,8 @@
                             <i class="fas fa-play-circle"></i>
                         </div>
                         <div class="stat-content">
-                            <h3>活跃任务</h3>
-                            <div class="number" id="activeTaskCount">-</div>
+                        <h3>活跃任务</h3>
+                        <div class="number" id="activeTaskCount">-</div>
                             <div class="stat-description">正在运行的任务</div>
                         </div>
                     </div>
@@ -53,7 +53,7 @@
                 <div class="quick-actions">
                     <div class="section-header">
                         <i class="fas fa-bolt"></i>
-                        <h3>快速操作</h3>
+                    <h3>快速操作</h3>
                     </div>
                     <div class="action-buttons">
                         <a href="/admin/channels" class="action-card">

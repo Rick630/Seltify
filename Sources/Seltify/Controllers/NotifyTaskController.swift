@@ -25,7 +25,6 @@ struct NotifyTaskController: RouteCollection {
         notifyTasks.get(":id", "channel-instances", use: getChannelInstances) // 获取任务的渠道实例
         notifyTasks.post(":id", "channel-instances", ":instanceId", use: attachChannelInstance) // 关联渠道实例
         notifyTasks.delete(":id", "channel-instances", ":instanceId", use: detachChannelInstance) // 解除关联
-        notifyTasks.post(":id", "notify", use: sendNotification) // 发送通知
         notifyTasks.post(":id", "regenerate-secret", use: regenerateSecret) // 重新生成 secret
         notifyTasks.get("stats", use: getStats) // 获取统计信息
     }
@@ -226,69 +225,6 @@ struct NotifyTaskController: RouteCollection {
         return .noContent
     }
     
-    // 发送通知
-    func sendNotification(req: Request) async throws -> SendNotificationResponse {
-        guard let id = req.parameters.get("id", as: UUID.self) else {
-            throw NotifyTaskControllerError.invalidId
-        }
-        
-        guard let task = try await NotifyTaskModel.find(id, on: req.db) else {
-            throw NotifyTaskControllerError.notFound
-        }
-        
-        guard task.isActive else {
-            throw NotifyTaskControllerError.taskInactive
-        }
-        
-        struct SendRequest: Content {
-            let message: String
-            let title: String?
-        }
-        
-        let request = try req.content.decode(SendRequest.self)
-        
-        // 加载关联的渠道实例
-        try await task.$channelInstances.load(on: req.db)
-        
-        guard !task.channelInstances.isEmpty else {
-            throw NotifyTaskControllerError.noChannelInstances
-        }
-        
-        var results: [ChannelNotificationResult] = []
-        
-        // 向所有关联的渠道实例发送消息
-        for instance in task.channelInstances {
-            do {
-                guard let channel = Channel(rawValue: instance.channelType) else {
-                    throw NotifyTaskControllerError.invalidChannelType
-                }
-                let channelInstance = channel.instance(config: instance.configString)
-                try await channelInstance.send(req: req, title: request.title ?? "通知", message: request.message)
-                req.logger.info("任务内通知发送成功: \(instance.name)")
-                results.append(ChannelNotificationResult(
-                    channelInstanceId: instance.id,
-                    channelType: instance.channelType,
-                    success: true,
-                    message: "消息已发送"
-                ))
-            } catch {
-                req.logger.error("任务内通知发送失败: \(instance.name)，错误: \(error)")
-                results.append(ChannelNotificationResult(
-                    channelInstanceId: instance.id,
-                    channelType: instance.channelType,
-                    success: false,
-                    message: "发送失败: \(error.localizedDescription)"
-                ))
-            }
-        }
-        
-        return SendNotificationResponse(
-            taskId: task.id,
-            message: request.message,
-            results: results
-        )
-    }
-    
     // 重新生成 secret
     func regenerateSecret(req: Request) async throws -> NotifyTaskModel {
         guard let id = req.parameters.get("id", as: UUID.self) else {
@@ -379,3 +315,4 @@ struct NotifyTaskStats: Content {
     let active: Int
     let inactive: Int
 } 
+ 

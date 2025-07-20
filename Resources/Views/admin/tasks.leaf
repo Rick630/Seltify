@@ -508,26 +508,30 @@
             }
             
             // 发送通知表单提交
+            // 依然调用 /api/notify，参数为 secret、title、message，后端会自动向所有关联渠道实例发送
+            async function getTaskSecret(taskId) {
+                const resp = await apiCall(`/notify-tasks/${taskId}`);
+                return resp.secret;
+            }
             document.getElementById('sendForm').addEventListener('submit', async function(e) {
                 e.preventDefault();
-                
                 const taskId = document.getElementById('sendTaskId').value;
                 const title = document.getElementById('title').value.trim();
                 const message = document.getElementById('message').value.trim();
-                
                 try {
-                    const response = await apiCall(`/notify-tasks/${taskId}/notify`, {
+                    const secret = await getTaskSecret(taskId);
+                    const response = await apiCall('/notify', {
                         method: 'POST',
                         body: JSON.stringify({
+                            secret: secret,
                             title: title || undefined,
                             message: message
                         })
                     });
-                    
                     closeSendModal();
-                    showMessage('通知发送成功！', 'success');
-                    
-                    // 显示发送结果
+                    // 优先显示后端返回的 message 字段
+                    showMessage(response.message || '通知发送成功！', response.success ? 'success' : 'error');
+                    // 如果有详细结果再显示
                     if (response.results && response.results.length > 0) {
                         const successCount = response.results.filter(r => r.success).length;
                         const totalCount = response.results.length;

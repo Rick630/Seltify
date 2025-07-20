@@ -35,3 +35,4 @@ final class ChannelInstanceModel: Model, Content, @unchecked Sendable {
         self.configString = configString
     }
 } 
+ 

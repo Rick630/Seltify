@@ -81,6 +81,6 @@ struct WeComAppInstance: ChannelInstance {
         } catch {
             req.logger.error("企业微信图文消息发送失败: \(error)")
             throw error
-        }
     }
+}
 } 

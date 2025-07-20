@@ -10,6 +10,7 @@ func routes(_ app: Application) throws {
     // 注册控制器
     try app.register(collection: ChannelInstanceController())
     try app.register(collection: NotifyTaskController())
+    try app.register(collection: NotifyController())
     try app.register(collection: AdminController())
     try app.register(collection: AuthController())
 }
