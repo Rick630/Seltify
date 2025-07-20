@@ -1,0 +1,22 @@
+{
+    "configurations": [
+        {
+            "type": "lldb",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Seltify}",
+            "name": "Debug Seltify",
+            "program": "${workspaceFolder:Seltify}/.build/debug/Seltify",
+            "preLaunchTask": "swift: Build Debug Seltify"
+        },
+        {
+            "type": "lldb",
+            "request": "launch",
+            "args": [],
+            "cwd": "${workspaceFolder:Seltify}",
+            "name": "Release Seltify",
+            "program": "${workspaceFolder:Seltify}/.build/release/Seltify",
+            "preLaunchTask": "swift: Build Release Seltify"
+        }
+    ]
+}

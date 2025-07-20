@@ -1,0 +1,471 @@
+#extend("../partials/sidebar"):
+    #export("content"):
+        <!-- 渠道管理卡片，包含标题、操作、每页显示、表格等所有内容 -->
+        <div class="content-container">
+            <div class="card table-card" style="padding-bottom: var(--spacing-xl);">
+                <div class="content-header" style="flex-direction: column; align-items: stretch; box-shadow: none; background: none;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 2rem;">
+                        <div class="header-content" style="display: flex; align-items: center; gap: 1.5rem;">
+                            <div class="header-icon">
+                                <i class="fas fa-plug"></i>
+                            </div>
+                            <div class="header-text">
+                                <h2 style="margin-bottom: 0.25em;">渠道管理</h2>
+                                <div class="table-header-desc" style="margin-bottom: 0.5em;">查看和管理所有通知渠道实例</div>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; align-items: flex-end; flex-direction: column; gap: 0.5em;">
+                            <a href="javascript:void(0)" class="btn btn-success" style="padding-top:8px;padding-bottom:8px;min-width:120px;" onclick="openCreateModal()">
+                                <i class="fas fa-plus"></i> 创建渠道
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table id="channelsTable" style="width:100%;table-layout:fixed;">
+                        <colgroup>
+                            <col style="width:11%">
+                            <col style="width:18%">
+                            <col style="width:30%">
+                            <col style="width:15%">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th class="col-name">名称</th>
+                                <th>渠道类型</th>
+                                <th>创建时间</th>
+                                <th style="min-width:90px;max-width:120px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="channelsTableBody">
+                            <tr>
+                                <td colspan="4" class="loading">加载中...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
+                        <div class="table-controls">
+                            <div class="page-size-control">
+                                <label for="pageSize">每页显示:</label>
+                                <select id="pageSize" onchange="changePageSize()">
+                                    <option value="10">10</option>
+                                    <option value="20">20</option>
+                                    <option value="50">50</option>
+                                    <option value="100">100</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- 分页控件 -->
+                <div class="pagination" id="pagination" style="display: none;">
+                    <div class="pagination-info">
+                        <span id="paginationInfo">显示 0-0 条，共 0 条</span>
+                    </div>
+                    <div class="pagination-controls">
+                        <button class="btn btn-sm" id="prevPage" onclick="changePage(-1)" disabled>上一页</button>
+                        <span id="pageNumbers"></span>
+                        <button class="btn btn-sm" id="nextPage" onclick="changePage(1)" disabled>下一页</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- 创建/编辑渠道模态框 -->
+        <div id="channelModal" class="modal">
+            <form id="channelForm">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div class="modal-header-content">
+                            <div class="modal-header-icon">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <div class="modal-header-text">
+                                <h3 id="modalTitle">创建渠道实例</h3>
+                                <p>配置新的通知渠道</p>
+                            </div>
+                        </div>
+                        <button class="modal-close" type="button" onclick="closeModal()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <input type="hidden" id="editId" />
+                        <div class="form-group">
+                            <label for="name">渠道名称</label>
+                            <input type="text" id="name" placeholder="请输入渠道名称" required />
+                        </div>
+                        <div class="form-group">
+                            <label for="channelType">渠道类型</label>
+                            <select id="channelType" required onchange="updateConfigFields()">
+                                <option value="">请选择渠道类型</option>
+                                <option value="1">企业微信</option>
+                            </select>
+                        </div>
+                        <div id="configFields">
+                            <!-- 动态生成的配置字段 -->
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-warning" onclick="closeModal()">取消</button>
+                        <button type="submit" class="btn btn-success" id="submitBtn">创建</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    #endexport
+    
+    #export("scripts"):
+        <script>
+            // 分页状态
+            let currentPage = 1;
+            let currentPageSize = 10;
+            let totalPages = 0;
+            let totalItems = 0;
+            
+            // 渠道配置定义
+            const channelConfigs = {
+                1: {
+                    name: "企业微信",
+                    fields: [
+                        { key: "corp_id", label: "企业ID", type: "text", placeholder: "请输入企业ID", required: true },
+                        { key: "agent_id", label: "应用ID", type: "text", placeholder: "请输入应用ID", required: true },
+                        { key: "secret", label: "应用密钥", type: "password", placeholder: "请输入应用密钥", required: true },
+                        { key: "media_id", label: "图文消息mediaId（可选）", type: "text", placeholder: "如需发送图文消息请输入mediaId", required: false }
+                    ]
+                }
+            };
+            
+            // 更新配置字段
+            function updateConfigFields() {
+                const channelType = document.getElementById('channelType').value;
+                const configFields = document.getElementById('configFields');
+                
+                if (!channelType) {
+                    configFields.innerHTML = '<p style="color: #7f8c8d; text-align: center; padding: 20px;">请先选择渠道类型</p>';
+                    return;
+                }
+                
+                const config = channelConfigs[channelType];
+                if (!config) {
+                    configFields.innerHTML = '<p style="color: #e74c3c; text-align: center; padding: 20px;">未知的渠道类型</p>';
+                    return;
+                }
+                
+                configFields.innerHTML = config.fields.map(field => `
+                    <div class="form-group">
+                        <label for="${field.key}">${field.label}</label>
+                        <input 
+                            type="${field.type}" 
+                            id="${field.key}" 
+                            placeholder="${field.placeholder}"
+                            ${field.required ? 'required' : ''}
+                        />
+                    </div>
+                `).join('');
+            }
+            
+            // 生成配置字符串
+            function generateConfigString() {
+                const channelType = document.getElementById('channelType').value;
+                const config = channelConfigs[channelType];
+                
+                if (!config) {
+                    throw new Error('请选择有效的渠道类型');
+                }
+                
+                const configObj = {};
+                config.fields.forEach(field => {
+                    const value = document.getElementById(field.key).value.trim();
+                    if (field.required && !value) {
+                        throw new Error(`${field.label}不能为空`);
+                    }
+                    // media_id为空时不写入
+                    if (field.key === 'media_id' && !value) return;
+                    configObj[field.key] = value;
+                });
+                
+                return JSON.stringify(configObj);
+            }
+            
+            // 加载渠道列表
+            async function loadChannels(page = 1) {
+                try {
+                    const url = `/channel-instances?page=${page}&pageSize=${currentPageSize}`;
+                    console.log('正在调用API:', url);
+                    const response = await apiCall(url);
+                    console.log('API响应:', response);
+                    const tbody = document.getElementById('channelsTableBody');
+                    
+                    // 更新分页状态
+                    currentPage = response.page;
+                    totalPages = response.totalPages;
+                    totalItems = response.total;
+                    
+                    if (response.items.length === 0) {
+                        showEmptyState(tbody, '暂无渠道实例', '点击右上角"创建渠道"按钮添加第一个渠道实例');
+                        hidePagination();
+                        return;
+                    }
+                    
+                    tbody.innerHTML = response.items.map(channel => `
+                        <tr>
+                            <td>${channel.name}</td>
+                            <td>
+                                <span class="channel-type wecom">企业微信</span>
+                            </td>
+                            <td>${formatDate(channel.createdAt)}</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button onclick="editChannel('${channel.id}')" title="编辑"><i data-feather="edit"></i></button>
+                                    <button onclick="deleteChannel('${channel.id}')" title="删除"><i data-feather="trash-2"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('');
+                    feather.replace();
+                    
+                    // 更新分页控件
+                    updatePagination();
+                    
+                } catch (error) {
+                    console.error('加载渠道列表失败:', error);
+                    showMessage('加载渠道列表失败', 'error');
+                    showLoading('channelsTableBody', '加载失败');
+                    hidePagination();
+                }
+            }
+            
+            // 打开创建模态框
+            function openCreateModal() {
+                const modal = document.getElementById('channelModal');
+                const modalTitle = document.getElementById('modalTitle');
+                const submitBtn = document.getElementById('submitBtn');
+                const editId = document.getElementById('editId');
+                
+                if (modal) {
+                    modalTitle.textContent = '创建渠道实例';
+                    submitBtn.textContent = '创建';
+                    editId.value = '';
+                    modal.style.display = 'block';
+                }
+            }
+            
+            // 打开编辑模态框
+            async function openEditModal(id) {
+                try {
+                    const channel = await apiCall(`/channel-instances/${id}`);
+                    const modal = document.getElementById('channelModal');
+                    const modalTitle = document.getElementById('modalTitle');
+                    const submitBtn = document.getElementById('submitBtn');
+                    const editId = document.getElementById('editId');
+                    const nameInput = document.getElementById('name');
+                    const channelTypeSelect = document.getElementById('channelType');
+                    
+                    if (modal) {
+                        modalTitle.textContent = '编辑渠道实例';
+                        submitBtn.textContent = '更新';
+                        editId.value = id;
+                        
+                        // 填充表单数据
+                        nameInput.value = channel.name;
+                        channelTypeSelect.value = channel.channelType;
+                        
+                        // 更新配置字段
+                        updateConfigFields();
+                        
+                        // 填充配置字段
+                        setTimeout(() => {
+                            try {
+                                const config = JSON.parse(channel.configString);
+                                Object.keys(config).forEach(key => {
+                                    const input = document.getElementById(key);
+                                    if (input) {
+                                        input.value = config[key] || '';
+                                    }
+                                });
+                            } catch (e) {
+                                console.error('解析配置失败:', e);
+                            }
+                        }, 100);
+                        
+                        modal.style.display = 'block';
+                    }
+                } catch (error) {
+                    showMessage('加载渠道信息失败: ' + error.message, 'error');
+                }
+            }
+            
+            // 关闭模态框
+            function closeModal() {
+                const modal = document.getElementById('channelModal');
+                if (modal) {
+                    modal.style.display = 'none';
+                    // 重置表单
+                    document.getElementById('channelForm').reset();
+                    document.getElementById('configFields').innerHTML = '<p style="color: #7f8c8d; text-align: center; padding: 20px;">请先选择渠道类型</p>';
+                }
+            }
+            
+            // 创建/更新渠道
+            document.getElementById('channelForm').addEventListener('submit', async function(e) {
+                e.preventDefault();
+                
+                const editId = document.getElementById('editId').value;
+                const name = document.getElementById('name').value.trim();
+                const channelType = document.getElementById('channelType').value;
+                
+                try {
+                    // 生成配置字符串
+                    const configString = generateConfigString();
+                    
+                    if (editId) {
+                        // 更新渠道
+                        await apiCall(`/channel-instances/${editId}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                name: name,
+                                channelType: parseInt(channelType),
+                                configString: configString
+                            })
+                        });
+                        
+                        closeModal();
+                        loadChannels();
+                        showMessage('渠道更新成功！', 'success');
+                    } else {
+                        // 创建渠道
+                        await apiCall('/channel-instances', {
+                            method: 'POST',
+                            body: JSON.stringify({
+                                name: name,
+                                channelType: parseInt(channelType),
+                                configString: configString
+                            })
+                        });
+                        
+                        closeModal();
+                        loadChannels();
+                        showMessage('渠道创建成功！', 'success');
+                    }
+                } catch (error) {
+                    showMessage((editId ? '更新' : '创建') + '失败: ' + error.message, 'error');
+                }
+            });
+            
+            // 删除渠道
+            async function deleteChannel(id) {
+                confirmAction('确定要删除这个渠道实例吗？', async () => {
+                    try {
+                        const result = await apiCall(`/channel-instances/${id}`, {
+                            method: 'DELETE'
+                        });
+                        
+                        // 删除成功，重新加载列表
+                        loadChannels();
+                        showMessage('删除成功！', 'success');
+                    } catch (error) {
+                        showMessage('删除失败: ' + error.message, 'error');
+                    }
+                });
+            }
+            
+            // 编辑渠道
+            function editChannel(id) {
+                openEditModal(id);
+            }
+            
+            // 更新分页控件
+            function updatePagination() {
+                const pagination = document.getElementById('pagination');
+                const paginationInfo = document.getElementById('paginationInfo');
+                const prevPage = document.getElementById('prevPage');
+                const nextPage = document.getElementById('nextPage');
+                const pageNumbers = document.getElementById('pageNumbers');
+                
+                if (totalPages <= 1) {
+                    hidePagination();
+                    return;
+                }
+                
+                pagination.style.display = 'flex';
+                
+                // 更新信息
+                const start = (currentPage - 1) * currentPageSize + 1;
+                const end = Math.min(currentPage * currentPageSize, totalItems);
+                paginationInfo.textContent = `显示 ${start}-${end} 条，共 ${totalItems} 条`;
+                
+                // 更新按钮状态
+                prevPage.disabled = currentPage <= 1;
+                nextPage.disabled = currentPage >= totalPages;
+                
+                // 生成页码
+                pageNumbers.innerHTML = generatePageNumbers();
+            }
+            
+            // 隐藏分页控件
+            function hidePagination() {
+                const pagination = document.getElementById('pagination');
+                pagination.style.display = 'none';
+            }
+            
+            // 生成页码
+            function generatePageNumbers() {
+                const maxVisible = 5;
+                let start = Math.max(1, currentPage - Math.floor(maxVisible / 2));
+                let end = Math.min(totalPages, start + maxVisible - 1);
+                
+                if (end - start + 1 < maxVisible) {
+                    start = Math.max(1, end - maxVisible + 1);
+                }
+                
+                let html = '';
+                for (let i = start; i <= end; i++) {
+                    if (i === currentPage) {
+                        html += `<span class="page-number current">${i}</span>`;
+                    } else {
+                        html += `<span class="page-number" onclick="goToPage(${i})">${i}</span>`;
+                    }
+                }
+                return html;
+            }
+            
+            // 切换页面
+            function changePage(delta) {
+                const newPage = currentPage + delta;
+                if (newPage >= 1 && newPage <= totalPages) {
+                    loadChannels(newPage);
+                }
+            }
+            
+            // 跳转到指定页面
+            function goToPage(page) {
+                if (page >= 1 && page <= totalPages) {
+                    loadChannels(page);
+                }
+            }
+            
+            // 改变页面大小
+            function changePageSize() {
+                const pageSizeSelect = document.getElementById('pageSize');
+                currentPageSize = parseInt(pageSizeSelect.value);
+                currentPage = 1; // 重置到第一页
+                loadChannels(1);
+            }
+            
+            // 页面加载时获取渠道列表
+            document.addEventListener('DOMContentLoaded', function() {
+                console.log('页面加载完成，开始加载渠道列表...');
+                loadChannels(1);
+                // 初始化配置字段
+                updateConfigFields();
+                
+                // 设置模态框外部点击关闭
+                window.onclick = function(event) {
+                    const modal = document.getElementById('channelModal');
+                    if (event.target === modal) {
+                        closeModal();
+                    }
+                };
+            });
+        </script>
+    #endexport
+#endextend 

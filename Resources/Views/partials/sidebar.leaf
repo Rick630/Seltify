@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>#(title) - Seltify</title>
+    <link rel="stylesheet" href="/css/admin.css">
+    <link rel="stylesheet" href="/css/fontawesome.min.css">
+    <script src="/js/feather.min.js"></script>
+    #import("styles")
+</head>
+<body>
+    <div class="container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <h1>Seltify</h1>
+                </div>
+                <p>通知系统管理面板</p>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="/admin/" class="nav-link #if(currentPage == "dashboard"): active #endif">
+                        仪表板
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/channels" class="nav-link #if(currentPage == "channels"): active #endif">
+                        渠道管理
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/admin/tasks" class="nav-link #if(currentPage == "tasks"): active #endif">
+                        通知任务
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="/auth/logout" class="nav-link logout-link">
+                        退出登录
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <!-- 主内容区域 -->
+        <div class="main-content">
+            #import("content")
+        </div>
+    </div>
+    <script src="/js/admin.js"></script>
+    #import("scripts")
+    <!-- Toast通知容器 -->
+    <div class="toast-container"></div>
+</body>
+</html> 

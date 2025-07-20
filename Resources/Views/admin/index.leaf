@@ -1,0 +1,124 @@
+#extend("../partials/sidebar"):
+    #export("content"):
+        <!-- 仪表板容器 -->
+        <div class="content-container">
+            <div class="content-header">
+                <div class="header-content">
+                    <div class="header-icon">
+                        <i class="fas fa-tachometer-alt"></i>
+                    </div>
+                    <div class="header-text">
+                        <h2>仪表板</h2>
+                        <p>欢迎使用 Seltify 通知系统管理面板</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="dashboard-content">
+                <!-- 统计卡片 -->
+                <div class="dashboard-stats">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-plug"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>渠道实例</h3>
+                            <div class="number" id="channelCount">-</div>
+                            <div class="stat-description">已配置的通知渠道</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-tasks"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>通知任务</h3>
+                            <div class="number" id="taskCount">-</div>
+                            <div class="stat-description">总任务数量</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <h3>活跃任务</h3>
+                            <div class="number" id="activeTaskCount">-</div>
+                            <div class="stat-description">正在运行的任务</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 快速操作 -->
+                <div class="quick-actions">
+                    <div class="section-header">
+                        <i class="fas fa-bolt"></i>
+                        <h3>快速操作</h3>
+                    </div>
+                    <div class="action-buttons">
+                        <a href="/admin/channels" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-cog"></i>
+                            </div>
+                            <div class="action-text">
+                                <h4>管理渠道</h4>
+                                <p>查看和配置通知渠道</p>
+                            </div>
+                        </a>
+                        <a href="/admin/tasks" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-list"></i>
+                            </div>
+                            <div class="action-text">
+                                <h4>管理任务</h4>
+                                <p>查看和管理通知任务</p>
+                            </div>
+                        </a>
+                        <a href="/admin/channels" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <div class="action-text">
+                                <h4>创建渠道</h4>
+                                <p>添加新的通知渠道</p>
+                            </div>
+                        </a>
+                        <a href="/admin/tasks" class="action-card">
+                            <div class="action-icon">
+                                <i class="fas fa-plus-circle"></i>
+                            </div>
+                            <div class="action-text">
+                                <h4>创建任务</h4>
+                                <p>创建新的通知任务</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    #endexport
+    
+    #export("scripts"):
+        <script>
+            // 加载统计数据
+            async function loadStats() {
+                try {
+                    // 加载渠道实例统计信息
+                    const channelsStats = await apiCall('/channel-instances/stats');
+                    document.getElementById('channelCount').textContent = channelsStats.total;
+                    
+                    // 加载任务统计信息
+                    const tasksStats = await apiCall('/notify-tasks/stats');
+                    document.getElementById('taskCount').textContent = tasksStats.total;
+                    document.getElementById('activeTaskCount').textContent = tasksStats.active;
+                } catch (error) {
+                    console.error('加载统计数据失败:', error);
+                    showMessage('加载统计数据失败', 'error');
+                }
+            }
+            
+            // 页面加载时获取统计数据
+            document.addEventListener('DOMContentLoaded', loadStats);
+        </script>
+    #endexport
+#endextend

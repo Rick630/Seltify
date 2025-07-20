@@ -1,0 +1,13 @@
+#extend("partials/sidebar"):
+    #export("content"):
+        <!-- 主内容区 -->
+        <div class="main-content">
+            #import("content")
+        </div>
+    #endexport
+    
+    #export("scripts"):
+        <script src="/js/admin.js"></script>
+        #import("scripts")
+    #endexport
+#endextend 
