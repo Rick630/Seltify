@@ -1,4 +1,4 @@
-#extend("../partials/sidebar"):
+#extend("partials/sidebar"):
     #export("content"):
         <!-- 渠道管理卡片，包含标题、操作、每页显示、表格等所有内容 -->
         <div class="content-container">

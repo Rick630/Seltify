@@ -1,4 +1,4 @@
-#extend("../partials/sidebar"):
+#extend("partials/sidebar"):
     #export("content"):
         <!-- 仪表板容器 -->
         <div class="content-container">
