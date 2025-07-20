@@ -30,7 +30,7 @@
 }
 
 .sidebar-header h1 {
-    font-size: var(--font-size-2xl);
+    font-size: var(--font-size-3xl);
     font-weight: 600;
     color: var(--text-white);
     margin: 0;
@@ -77,10 +77,8 @@
     box-shadow: var(--shadow-light);
 }
 
-.nav-link.logout-link {
-    margin-top: var(--spacing-lg);
+.nav-link.navi-top {
     border-top: 1px solid rgba(255, 255, 255, 0.1);
-    padding-top: var(--spacing-md);
 }
 
 /* 侧边栏滚动条样式 */

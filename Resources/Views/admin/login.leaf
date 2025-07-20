@@ -11,7 +11,6 @@
     <div class="login-container">
         <div class="login-header">
             <h1>Seltify</h1>
-            <p>通知管理系统</p>
         </div>
         
         #if(loginError):
@@ -34,11 +33,6 @@
             <button type="submit" class="login-btn">登录</button>
         </form>
         
-        <div class="demo-info">
-            <h4>演示账号</h4>
-            <p><strong>用户名:</strong> admin</p>
-            <p><strong>密码:</strong> admin123</p>
-        </div>
     </div>
 </body>
 </html> 

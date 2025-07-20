@@ -44,6 +44,7 @@
                             </tr>
                         </tbody>
                     </table>
+                    <div id="channelsEmptyState" style="display:none;"></div>
                     <div style="display: flex; justify-content: flex-end; margin-top: 8px;">
                         <div class="table-controls">
                             <div class="page-size-control">
@@ -204,6 +205,13 @@
                         showEmptyState(tbody, '暂无渠道实例', '点击右上角"创建渠道"按钮添加第一个渠道实例');
                         hidePagination();
                         return;
+                    } else {
+                        // 有数据时，隐藏 empty-state
+                        const emptyDiv = document.getElementById('channelsEmptyState');
+                        if (emptyDiv) {
+                            emptyDiv.style.display = 'none';
+                            emptyDiv.innerHTML = '';
+                        }
                     }
                     
                     tbody.innerHTML = response.items.map(channel => `

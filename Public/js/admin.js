@@ -108,11 +108,27 @@ window.hideLoading = function(element) {
 
 // 空状态显示
 window.showEmptyState = function(element, title = '暂无数据', message = '') {
+    // 支持传入 id 字符串或 dom 元素
     if (typeof element === 'string') {
         element = document.getElementById(element);
     }
-    
-    if (element) {
+    // 查找并行的空状态容器
+    let emptyStateDiv = null;
+    if (element && element.id && element.id.endsWith('TableBody')) {
+        const emptyId = element.id.replace('TableBody', 'EmptyState');
+        emptyStateDiv = document.getElementById(emptyId);
+    }
+    if (emptyStateDiv) {
+        emptyStateDiv.style.display = '';
+        emptyStateDiv.innerHTML = `
+            <div class="empty-state">
+                <h3>${title}</h3>
+                ${message ? `<p>${message}</p>` : ''}
+            </div>
+        `;
+        element.innerHTML = '';
+    } else if (element) {
+        // 兼容旧用法
         element.innerHTML = `
             <div class="empty-state">
                 <h3>${title}</h3>

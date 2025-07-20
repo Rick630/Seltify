@@ -3,6 +3,7 @@ import Fluent
 import FluentSQLiteDriver
 import Leaf
 import Vapor
+import Foundation
 
 // configures your application
 public func configure(_ app: Application) async throws {
@@ -18,9 +19,25 @@ public func configure(_ app: Application) async throws {
     app.migrations.add(CreateChannelInstance())
     app.migrations.add(CreateNotifyTask())
     app.migrations.add(CreateNotifyTaskChannelInstancePivot())
+    app.migrations.add(CreateAdminUser())
 
     // 自动运行迁移
     try await app.autoMigrate()
+
+    // 初始化管理员账号（如不存在）
+    let adminCount = try await AdminUser.query(on: app.db).count()
+    if adminCount == 0 {
+        let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+        let password = String((0..<32).map { _ in chars.randomElement()! })
+        let admin = AdminUser(username: "admin", passwordHash: password)
+        try await admin.save(on: app.db)
+        // 写入 password.txt
+        let dbDir = app.directory.workingDirectory + "database/"
+        try? FileManager.default.createDirectory(atPath: dbDir, withIntermediateDirectories: true)
+        let pwPath = dbDir + "password.txt"
+        try password.write(toFile: pwPath, atomically: true, encoding: .utf8)
+        app.logger.info("已初始化管理员账号：admin，初始密码已写入 database/password.txt")
+    }
 
     app.views.use(.leaf)
 

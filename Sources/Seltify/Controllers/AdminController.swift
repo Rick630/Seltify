@@ -12,15 +12,11 @@ struct AdminController: RouteCollection {
         admin.get(use: dashboard)           // 仪表板
         admin.get("channels", use: channels) // 渠道管理
         admin.get("tasks", use: tasks)      // 任务管理
+        admin.get("account", use: account)  // 账号管理
     }
     
     // 仪表板页面
     func dashboard(req: Request) async throws -> View {
-        // 获取统计数据
-        let channelCount = try await ChannelInstanceModel.query(on: req.db).count()
-        let taskCount = try await NotifyTaskModel.query(on: req.db).count()
-        let activeTaskCount = try await NotifyTaskModel.query(on: req.db).filter(\.$isActive == true).count()
-        
         return try await req.view.render("admin/index", [
             "currentPage": "dashboard"
         ])
@@ -37,6 +33,13 @@ struct AdminController: RouteCollection {
     func tasks(req: Request) async throws -> View {
         return try await req.view.render("admin/tasks", [
             "currentPage": "tasks"
+        ])
+    }
+
+    // 账号管理页面
+    func account(req: Request) async throws -> View {
+        return try await req.view.render("admin/account", [
+            "currentPage": "account"
         ])
     }
 } 

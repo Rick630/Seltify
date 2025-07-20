@@ -8,6 +8,11 @@ struct AuthController: RouteCollection {
         auth.get("login", use: loginPage)
         auth.post("login", use: login)
         auth.get("logout", use: logout)
+
+        let adminApi = routes.grouped("api", "admin")
+            .grouped(ApiAuthMiddleware())
+        adminApi.post("change-username", use: changeUsername)
+        adminApi.post("change-password", use: changePassword)
     }
     
     // 显示登录页面
@@ -33,15 +38,15 @@ struct AuthController: RouteCollection {
         
         let loginData = try req.content.decode(LoginRequest.self)
         
-        // 简单的用户名密码验证（生产环境应该使用更安全的方式）
-        if loginData.username == "admin" && loginData.password == "admin123" {
+        // 数据库校验用户名密码（明文，生产建议加密）
+        if let admin = try await AdminUser.query(on: req.db).filter(\.$username == loginData.username).first(),
+           admin.passwordHash == loginData.password {
             // 设置会话
             req.session.data["isAuthenticated"] = "true"
             req.session.data["username"] = loginData.username
-            
             return req.redirect(to: "/admin/")
         } else {
-            // 登录失败，重定向回登录页面
+            // 登录失败，重定向回登录页
             req.session.data["loginError"] = "用户名或密码错误"
             return req.redirect(to: "/auth/login")
         }
@@ -51,6 +56,47 @@ struct AuthController: RouteCollection {
     func logout(req: Request) async throws -> Response {
         req.session.destroy()
         return req.redirect(to: "/auth/login")
+    }
+
+    // 修改管理员用户名
+    func changeUsername(req: Request) async throws -> HTTPStatus {
+        struct ChangeUsernameRequest: Content {
+            let newUsername: String
+        }
+        let data = try req.content.decode(ChangeUsernameRequest.self)
+        guard !data.newUsername.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw Abort(.badRequest, reason: "新用户名不能为空")
+        }
+        guard let admin = try await AdminUser.query(on: req.db).first() else {
+            throw Abort(.notFound, reason: "管理员不存在")
+        }
+        admin.username = data.newUsername
+        try await admin.save(on: req.db)
+        req.session.destroy() // 修改后销毁 session
+        return .ok
+    }
+
+    // 修改管理员密码
+    func changePassword(req: Request) async throws -> HTTPStatus {
+        struct ChangePasswordRequest: Content {
+            let oldPassword: String
+            let newPassword: String
+        }
+        let data = try req.content.decode(ChangePasswordRequest.self)
+        guard !data.newPassword.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw Abort(.badRequest, reason: "新密码不能为空")
+        }
+        guard let admin = try await AdminUser.query(on: req.db).first() else {
+            throw Abort(.notFound, reason: "管理员不存在")
+        }
+        // 这里假设密码是明文存储，实际应使用加密（如 BCrypt）
+        if admin.passwordHash != data.oldPassword {
+            throw Abort(.unauthorized, reason: "原密码错误")
+        }
+        admin.passwordHash = data.newPassword
+        try await admin.save(on: req.db)
+        req.session.destroy() // 修改后销毁 session
+        return .ok
     }
 }
 
