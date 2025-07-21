@@ -2,7 +2,7 @@ import Fluent
 
 struct CreateAdminUser: AsyncMigration {
     func prepare(on database: any Database) async throws {
-        try await database.schema("admin_users")
+        try await database.schema("admin_users_v2")
             .id()
             .field("username", .string, .required)
             .field("password_hash", .string, .required)
@@ -13,6 +13,6 @@ struct CreateAdminUser: AsyncMigration {
     }
 
     func revert(on database: any Database) async throws {
-        try await database.schema("admin_users").delete()
+        try await database.schema("admin_users_v2").delete()
     }
 } 

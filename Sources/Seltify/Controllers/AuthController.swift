@@ -40,7 +40,7 @@ struct AuthController: RouteCollection {
         
         // 数据库校验用户名密码（明文，生产建议加密）
         if let admin = try await AdminUser.query(on: req.db).filter(\.$username == loginData.username).first(),
-           admin.passwordHash == loginData.password {
+           try req.password.verify(loginData.password, created: admin.passwordHash) {
             // 设置会话
             req.session.data["isAuthenticated"] = "true"
             req.session.data["username"] = loginData.username
@@ -89,11 +89,12 @@ struct AuthController: RouteCollection {
         guard let admin = try await AdminUser.query(on: req.db).first() else {
             throw Abort(.notFound, reason: "管理员不存在")
         }
-        // 这里假设密码是明文存储，实际应使用加密（如 BCrypt）
-        if admin.passwordHash != data.oldPassword {
+
+        let verified = try req.password.verify(data.oldPassword, created: admin.passwordHash)
+        if !verified {
             throw Abort(.unauthorized, reason: "原密码错误")
         }
-        admin.passwordHash = data.newPassword
+        admin.passwordHash = try req.password.hash(data.newPassword)
         try await admin.save(on: req.db)
         req.session.destroy() // 修改后销毁 session
         return .ok

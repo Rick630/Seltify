@@ -44,7 +44,8 @@ func initAdmin(_ app: Application) async throws {
     if adminCount == 0 {
         let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
         let password = String((0..<32).map { _ in chars.randomElement()! })
-        let admin = AdminUser(username: "admin", passwordHash: password)
+        let passwordHash = try app.password.hash(password)
+        let admin = AdminUser(username: "admin", passwordHash: passwordHash)
         try await admin.save(on: app.db)
         // 写入 password.txt
         let dbDir = app.directory.workingDirectory + "database/"

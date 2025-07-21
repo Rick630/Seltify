@@ -2,7 +2,7 @@ import Fluent
 import Vapor
 
 final class AdminUser: Model, Content, @unchecked Sendable {
-    static let schema = "admin_users"
+    static let schema = "admin_users_v2"
 
     @ID(key: .id)
     var id: UUID?
