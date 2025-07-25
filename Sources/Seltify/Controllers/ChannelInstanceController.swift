@@ -19,15 +19,6 @@ struct ChannelInstanceController: RouteCollection {
         channelInstances.get("stats", use: getStats) // 获取统计信息
     }
     
-    // 分页响应结构
-    struct PaginatedResponse<T: Content>: Content {
-        let items: [T]
-        let total: Int
-        let page: Int
-        let pageSize: Int
-        let totalPages: Int
-    }
-    
     // 获取所有渠道实例（分页）
     func index(req: Request) async throws -> PaginatedResponse<ChannelInstanceModel> {
         do {
@@ -58,9 +49,9 @@ struct ChannelInstanceController: RouteCollection {
             
             return PaginatedResponse(
                 items: instances,
-                total: total,
                 page: page,
                 pageSize: pageSize,
+                total: total,
                 totalPages: totalPages
             )
         } catch {
